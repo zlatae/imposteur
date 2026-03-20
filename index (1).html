@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.json">
+<title>Imposteur 🕵️</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #060d1a;
+  --bg2:   #0d1a2e;
+  --bg3:   #122238;
+  --card:  #152847;
+  --card2: #1a3258;
+  --bord:  rgba(255,255,255,0.1);
+  --bord2: rgba(255,255,255,0.06);
+  --text:  #e8f0ff;
+  --text2: #7a9cc0;
+  --text3: #3a5878;
+  --blue:  #3b82f6;
+  --cyan:  #06b6d4;
+  --green: #10b981;
+  --red:   #ef4444;
+  --amber: #f59e0b;
+  --pink:  #ec4899;
+  --purp:  #8b5cf6;
+  --r: 14px;
+  --rlg: 20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  font-size:16px;line-height:1.5;
+  position:fixed;width:100%;height:100%;
+}
+
+/* grid bg */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(59,130,246,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.04) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;transform:translateY(16px);}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);}
+.page{min-height:100%;display:flex;flex-direction:column;padding:1.25rem;max-width:480px;margin:0 auto;width:100%;}
+.page-c{justify-content:center;align-items:center;text-align:center;}
+
+/* LOGO */
+.logo-wrap{text-align:center;padding:2.5rem 0 1.5rem;}
+.logo-icon{font-size:4rem;display:block;margin-bottom:.5rem;}
+.logo-title{font-family:'Syne',sans-serif;font-size:clamp(2rem,8vw,3rem);font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1;}
+.logo-accent{color:var(--cyan);}
+.logo-sub{font-size:.95rem;color:var(--text2);margin-top:.4rem;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bord2);border-radius:var(--r);padding:1.2rem;margin-bottom:.9rem;}
+.card-title{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;}
+
+/* BTNS */
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.9rem 1.25rem;border:none;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .15s;margin-bottom:.65rem;}
+.btn:active{transform:scale(.97);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-blue:hover{background:#2563eb;}
+.btn-cyan{background:var(--cyan);color:#001a22;}
+.btn-cyan:hover{background:#0891b2;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#059669;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:#dc2626;}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text2);border:1px solid var(--bord);}
+.btn-ghost:hover{background:rgba(255,255,255,.1);}
+.btn-amber{background:var(--amber);color:#1a0a00;}
+.btn-amber:hover{background:#d97706;}
+.btn-sm{padding:.55rem 1rem;font-size:.82rem;width:auto;margin-bottom:0;}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+
+/* INPUTS */
+input,select,textarea{background:rgba(255,255,255,.06);border:1.5px solid var(--bord);color:var(--text);padding:.75rem 1rem;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;width:100%;transition:border-color .15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);}
+input::placeholder{color:var(--text3);}
+select option{background:#122238;}
+.field{margin-bottom:.8rem;}
+.field label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:.35rem;}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.25rem;background:rgba(6,13,26,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--bord2);}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--text);}
+
+/* ROOM CODE */
+.room-code{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;letter-spacing:.18em;color:var(--cyan);text-align:center;background:rgba(6,182,212,.08);border:1.5px solid rgba(6,182,212,.25);border-radius:var(--rlg);padding:.9rem 1.5rem;margin:.75rem 0;}
+
+/* PLAYER CHIPS */
+.p-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .9rem;border-radius:50px;font-size:.82rem;font-weight:600;margin:.25rem;animation:popIn .3s cubic-bezier(.2,1.4,.4,1) both;}
+.p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+@keyframes popIn{0%{transform:scale(0);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+/* WORD REVEAL */
+.word-reveal{
+  border-radius:var(--rlg);padding:2rem 1.5rem;text-align:center;
+  position:relative;overflow:hidden;margin:1rem 0;
+}
+.word-reveal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.word-reveal.good::before{background:linear-gradient(90deg,var(--green),var(--cyan));}
+.word-reveal.bad::before{background:linear-gradient(90deg,var(--red),var(--pink));}
+.word-reveal.good{background:rgba(16,185,129,.08);border:1.5px solid rgba(16,185,129,.2);}
+.word-reveal.bad{background:rgba(239,68,68,.08);border:1.5px solid rgba(239,68,68,.2);}
+.wr-label{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;}
+.word-reveal.good .wr-label{color:var(--green);}
+.word-reveal.bad .wr-label{color:var(--red);}
+.wr-word{font-family:'Syne',sans-serif;font-size:clamp(2rem,8vw,3rem);font-weight:800;letter-spacing:-.01em;line-height:1.1;}
+.word-reveal.good .wr-word{color:var(--text);}
+.word-reveal.bad .wr-word{color:var(--red);}
+.wr-hint{font-size:.88rem;color:var(--text2);margin-top:.75rem;line-height:1.4;}
+
+/* HINT CARD (flippable) */
+.hint-flip{cursor:pointer;user-select:none;}
+.hint-flip-inner{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);min-height:120px;}
+.hint-flip.revealed .hint-flip-inner{transform:rotateY(180deg);}
+.hf-front,.hf-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;padding:1.25rem;min-height:120px;}
+.hf-front{background:rgba(255,255,255,.05);border:1.5px solid var(--bord);}
+.hf-back{background:var(--card2);border:1.5px solid var(--bord);transform:rotateY(180deg);}
+.hf-icon{font-size:2rem;}
+.hf-text{font-size:.82rem;color:var(--text2);font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+
+/* TURNS */
+.turn-row{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.85rem 1rem;border-radius:var(--r);
+  background:rgba(255,255,255,.04);border:1.5px solid var(--bord2);
+  margin-bottom:.5rem;transition:all .3s;
+}
+.turn-row.active-turn{background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.4);}
+.turn-row.done-turn{opacity:.55;}
+.turn-row.active-turn .turn-name{color:var(--cyan);}
+.turn-av{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;flex-shrink:0;}
+.turn-name{flex:1;font-weight:700;font-size:.95rem;}
+.turn-hint-text{font-size:.88rem;color:var(--text2);margin-top:2px;}
+.turn-status{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:50px;}
+.ts-wait{background:rgba(255,255,255,.08);color:var(--text3);}
+.ts-done{background:rgba(16,185,129,.15);color:var(--green);}
+.ts-active{background:rgba(6,182,212,.15);color:var(--cyan);}
+
+/* MY TURN BANNER */
+.my-turn-banner{
+  background:rgba(6,182,212,.1);border:2px solid rgba(6,182,212,.4);
+  border-radius:var(--r);padding:1rem;text-align:center;margin-bottom:1rem;
+  animation:pulseBorder 1.5s ease-in-out infinite;
+}
+@keyframes pulseBorder{0%,100%{border-color:rgba(6,182,212,.4);}50%{border-color:rgba(6,182,212,.9);}}
+.myt-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan);}
+.myt-sub{font-size:.85rem;color:var(--text2);margin-top:.2rem;}
+
+/* HINT INPUT */
+.hint-input-wrap{display:flex;gap:.6rem;margin-top:.75rem;}
+.hint-input-wrap input{flex:1;}
+
+/* VOTE GRID */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem;}
+.vote-card{
+  background:var(--card);border:2px solid var(--bord2);border-radius:var(--r);
+  padding:1rem .75rem;text-align:center;cursor:pointer;transition:all .2s;
+}
+.vote-card:active{transform:scale(.96);}
+.vote-card.selected{border-color:var(--red);background:rgba(239,68,68,.1);}
+.vote-card:hover{border-color:var(--bord);}
+.vc-av{width:44px;height:44px;border-radius:12px;margin:0 auto .6rem;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;}
+.vc-name{font-size:.88rem;font-weight:700;color:var(--text);}
+
+/* VOTE RESULTS */
+.vr-row{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;border-radius:var(--r);background:rgba(255,255,255,.04);margin-bottom:.5rem;}
+.vr-votes{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;min-width:32px;text-align:center;}
+.vr-name{flex:1;font-weight:700;}
+.vr-bar-wrap{width:80px;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;}
+.vr-bar{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.2,1,.4,1);}
+
+/* REVEAL FINAL */
+.reveal-impostor{
+  border-radius:var(--rlg);padding:2rem 1.5rem;text-align:center;
+  background:rgba(239,68,68,.07);border:2px solid rgba(239,68,68,.25);
+  margin:1rem 0;
+}
+.ri-icon{font-size:3.5rem;display:block;margin-bottom:.5rem;animation:popIn .5s cubic-bezier(.2,1.4,.4,1) both;}
+.ri-label{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:.25rem;}
+.ri-name{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--text);}
+.ri-word{font-size:1rem;color:var(--text2);margin-top:.5rem;}
+
+/* WORDS REVEAL FINAL */
+.words-final{display:flex;gap:.75rem;margin:1rem 0;}
+.wf-box{flex:1;border-radius:var(--r);padding:1rem;text-align:center;}
+.wf-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem;}
+.wf-word{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;}
+.wf-good{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);}
+.wf-good .wf-label{color:var(--green);}
+.wf-good .wf-word{color:var(--text);}
+.wf-bad{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);}
+.wf-bad .wf-label{color:var(--red);}
+.wf-bad .wf-word{color:var(--red);}
+
+/* SCORE */
+.score-row{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;border-radius:var(--r);background:rgba(255,255,255,.04);margin-bottom:.45rem;}
+.sr-rank{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;width:32px;text-align:center;}
+.sr-av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;flex-shrink:0;}
+.sr-name{flex:1;font-weight:700;}
+.sr-pts{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--amber);}
+
+/* WAITING DOTS */
+.dots{display:flex;gap:8px;justify-content:center;margin:1rem 0;}
+.dot{width:11px;height:11px;border-radius:50%;animation:dPulse 1.2s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes dPulse{0%,100%{transform:scale(.7);opacity:.4;}50%{transform:scale(1.2);opacity:1;}}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(13,26,46,.96);border:1px solid var(--bord);color:var(--text);padding:.7rem 1.4rem;border-radius:50px;font-weight:700;font-size:.88rem;z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.b-blue{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.25);}
+.b-red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.25);}
+.b-green{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.25);}
+.b-amber{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.25);}
+.b-cyan{background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.25);}
+
+/* ROUND INDICATOR */
+.round-dots{display:flex;gap:6px;justify-content:center;margin:.75rem 0;}
+.rd{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .3s;}
+.rd.done{background:var(--green);}
+.rd.active{background:var(--cyan);transform:scale(1.3);}
+
+/* CONFETTI */
+.cpiece{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:999;animation:cFall 2s ease-in forwards;}
+@keyframes cFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* CUSTOM WORD EDITOR */
+.cw-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;}
+.cw-label{font-size:.75rem;font-weight:700;color:var(--text2);flex-shrink:0;width:60px;}
+
+/* ANIM */
+@keyframes slideUp{0%{transform:translateY(24px);opacity:0;}100%{transform:translateY(0);opacity:1;}}
+.au{animation:slideUp .35s cubic-bezier(.2,1,.4,1) both;}
+
+@media(max-width:380px){.page{padding:1rem;}.logo-title{font-size:1.8rem;}.room-code{font-size:2.2rem;}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ═══ HOME ═══ -->
+<div class="screen active" id="s-home">
+  <div class="page page-c">
+    <div class="logo-wrap">
+      <span class="logo-icon">🕵️</span>
+      <h1 class="logo-title">Mot <span class="logo-accent">Imposteur</span></h1>
+      <p class="logo-sub">Trouve l'intrus avant qu'il te trompe</p>
+    </div>
+    <button class="btn btn-cyan" onclick="goCreate()">✨ Créer une partie</button>
+    <button class="btn btn-blue" onclick="goJoin()">🚀 Rejoindre</button>
+    <button class="btn btn-ghost" onclick="goRules()">📖 Comment jouer ?</button>
+  </div>
+</div>
+
+<!-- ═══ RULES ═══ -->
+<div class="screen" id="s-rules">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('s-home')" style="width:auto;">← Retour</button>
+    <span class="topbar-title">Comment jouer</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page">
+    <div class="card au" style="border-left:3px solid var(--cyan);">
+      <div style="font-size:1.5rem;margin-bottom:.5rem;">🎯 Le principe</div>
+      <p style="color:var(--text2);font-size:.92rem;">La majorité des joueurs reçoivent le <strong style="color:var(--green);">même mot</strong>. 1 ou 2 imposteurs reçoivent un <strong style="color:var(--red);">mot différent mais proche</strong>.</p>
+    </div>
+    <div class="card au" style="border-left:3px solid var(--amber);">
+      <div style="font-size:1.5rem;margin-bottom:.5rem;">💬 Les tours</div>
+      <p style="color:var(--text2);font-size:.92rem;">Chacun donne à tour de rôle <strong style="color:var(--text);">un indice</strong> en rapport avec son mot — sans le dire directement ! Il y a <strong style="color:var(--text);">2 tours</strong> complets.</p>
+    </div>
+    <div class="card au" style="border-left:3px solid var(--red);">
+      <div style="font-size:1.5rem;margin-bottom:.5rem;">🔎 Le vote</div>
+      <p style="color:var(--text2);font-size:.92rem;">Après les 2 tours, tout le monde vote pour éliminer celui qu'il pense être l'imposteur. Le joueur avec le plus de votes est éliminé.</p>
+    </div>
+    <div class="card au" style="border-left:3px solid var(--green);">
+      <div style="font-size:1.5rem;margin-bottom:.5rem;">🏆 Victoire</div>
+      <p style="color:var(--text2);font-size:.92rem;"><strong style="color:var(--green);">Village :</strong> vote contre l'imposteur → +200 pts chacun.<br><strong style="color:var(--red);">Imposteur :</strong> survit au vote → +300 pts.</p>
+    </div>
+    <div class="card au" style="border-left:3px solid var(--purp);">
+      <div style="font-size:1.5rem;margin-bottom:.5rem;">🃏 Astuce imposteur</div>
+      <p style="color:var(--text2);font-size:.92rem;">Si tu es imposteur, écoute les autres pour deviner leur mot et donne des indices <em>vagues mais crédibles</em> pour passer inaperçu !</p>
+    </div>
+    <button class="btn btn-cyan" onclick="showScreen('s-home')">C'est compris !</button>
+  </div>
+</div>
+
+<!-- ═══ CREATE ═══ -->
+<div class="screen" id="s-create">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('s-home')" style="width:auto;">← Retour</button>
+    <span class="topbar-title">Nouvelle partie</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page">
+    <div class="card">
+      <div class="card-title">Ton pseudo</div>
+      <input type="text" id="host-name" placeholder="Ex: Alex 🦊" maxlength="20">
+    </div>
+    <div class="card">
+      <div class="card-title">Paramètres</div>
+      <div class="field">
+        <label>Nombre de manches</label>
+        <select id="nb-rounds">
+          <option value="3">3 manches</option>
+          <option value="5" selected>5 manches</option>
+          <option value="8">8 manches</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Temps par indice (secondes)</label>
+        <select id="hint-time">
+          <option value="20">20 secondes</option>
+          <option value="30" selected>30 secondes</option>
+          <option value="45">45 secondes</option>
+          <option value="0">Illimité</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Paires de mots personnalisées</span>
+        <button class="btn btn-ghost btn-sm" onclick="addCustomPair()">+ Ajouter</button>
+      </div>
+      <div id="custom-pairs-list"></div>
+      <p style="font-size:.8rem;color:var(--text3);margin-top:.5rem;">Les paires intégrées complèteront si besoin.</p>
+    </div>
+    <button class="btn btn-cyan" onclick="createRoom()">🎮 Créer la salle</button>
+  </div>
+</div>
+
+<!-- ═══ JOIN ═══ -->
+<div class="screen" id="s-join">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('s-home')" style="width:auto;">← Retour</button>
+    <span class="topbar-title">Rejoindre</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page" style="padding-top:2rem;">
+    <div class="card">
+      <div class="card-title">Ton pseudo</div>
+      <input type="text" id="join-name" placeholder="Ex: Léa 🐼" maxlength="20">
+    </div>
+    <div class="card">
+      <div class="card-title">Code de la salle</div>
+      <input type="text" id="join-code" placeholder="XXXXX" maxlength="5" style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;text-align:center;">
+    </div>
+    <button class="btn btn-blue" onclick="joinRoom()">🚀 Rejoindre</button>
+  </div>
+</div>
+
+<!-- ═══ LOBBY HOST ═══ -->
+<div class="screen" id="s-lobby-host">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="leaveRoom()" style="width:auto;">✕</button>
+    <span class="topbar-title">Salle d'attente</span>
+    <div style="width:50px;"></div>
+  </div>
+  <div class="page">
+    <p style="text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:.25rem;">Code de la salle</p>
+    <div class="room-code" id="disp-code">—</div>
+    <p style="text-align:center;color:var(--text3);font-size:.8rem;margin-bottom:1.25rem;">Envoie ce code à tes amis !</p>
+    <div class="card">
+      <div class="card-title">Joueurs <span id="p-count" style="color:var(--cyan);">0</span></div>
+      <div id="plist-host" style="display:flex;flex-wrap:wrap;"></div>
+    </div>
+    <div class="card" id="impostor-info" style="display:none;">
+      <div class="card-title">Configuration auto</div>
+      <p id="impostor-info-text" style="font-size:.88rem;color:var(--text2);"></p>
+    </div>
+    <button class="btn btn-cyan" id="btn-start" onclick="startGame()" disabled>🎮 Lancer la partie</button>
+    <p style="text-align:center;font-size:.78rem;color:var(--text3);">Il faut au moins 3 joueurs</p>
+  </div>
+</div>
+
+<!-- ═══ LOBBY PLAYER ═══ -->
+<div class="screen" id="s-lobby-player">
+  <div class="topbar">
+    <button class="btn btn-ghost btn-sm" onclick="leaveRoom()" style="width:auto;">✕</button>
+    <span class="topbar-title">En attente…</span>
+    <div style="width:50px;"></div>
+  </div>
+  <div class="page page-c">
+    <span style="font-size:3rem;margin-bottom:.75rem;">⏳</span>
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.4rem;">Tu es dans la salle !</h2>
+    <p style="color:var(--text2);margin-bottom:1.5rem;">L'hôte va lancer la partie…</p>
+    <div class="dots">
+      <div class="dot" style="background:var(--cyan);"></div>
+      <div class="dot" style="background:var(--blue);"></div>
+      <div class="dot" style="background:var(--purp);"></div>
+    </div>
+    <div class="card" style="width:100%;margin-top:1.25rem;">
+      <div class="card-title">Joueurs connectés</div>
+      <div id="plist-player" style="display:flex;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORD REVEAL ═══ -->
+<div class="screen" id="s-word-reveal">
+  <div class="topbar">
+    <span class="badge b-blue" id="wr-manche">Manche 1/5</span>
+    <span class="topbar-title" id="wr-code">—</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page page-c" style="justify-content:flex-start;padding-top:1.5rem;">
+    <p style="color:var(--text2);font-size:.88rem;margin-bottom:.25rem;">Ton mot secret pour cette manche :</p>
+    <div id="word-reveal-card" class="hint-flip" onclick="flipWordCard()" style="width:100%;margin:0.5rem 0;">
+      <div class="hint-flip-inner">
+        <div class="hf-front"><div class="hf-icon">🔒</div><div class="hf-text">Appuie pour voir ton mot</div></div>
+        <div class="hf-back" id="word-back-content"></div>
+      </div>
+    </div>
+    <button class="btn btn-cyan" id="btn-ready" style="display:none;width:100%;" onclick="playerReady()">✅ J'ai vu mon mot — Prêt !</button>
+    <p style="font-size:.8rem;color:var(--text3);margin-top:.5rem;">Ne montre pas ton mot aux autres 🤫</p>
+    <div class="card" style="width:100%;margin-top:1rem;">
+      <div class="card-title">Prêts ✅ <span id="ready-count">0</span>/<span id="ready-total">0</span></div>
+      <div id="ready-list" style="display:flex;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HINTS SCREEN ═══ -->
+<div class="screen" id="s-hints">
+  <div class="topbar">
+    <span class="badge b-cyan" id="hints-manche">Manche 1/5</span>
+    <span class="topbar-title">Indices</span>
+    <span class="badge b-amber" id="hints-tour">Tour 1/2</span>
+  </div>
+  <div class="page">
+    <div class="round-dots" id="hint-round-dots"></div>
+    <!-- My word reminder (small, always visible) -->
+    <div id="my-word-reminder" style="display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-radius:var(--r);background:rgba(255,255,255,.04);border:1px solid var(--bord2);margin-bottom:.75rem;">
+      <span style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);">Ton mot :</span>
+      <span id="my-word-small" style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--text);">—</span>
+      <span id="my-role-badge" style="margin-left:auto;"></span>
+    </div>
+    <!-- My turn banner -->
+    <div class="my-turn-banner" id="my-turn-banner" style="display:none;">
+      <div class="myt-title">🎤 C'est ton tour !</div>
+      <div class="myt-sub">Donne un indice en rapport avec ton mot</div>
+      <div class="hint-input-wrap">
+        <input type="text" id="hint-input" placeholder="Ton indice…" maxlength="30" onkeydown="if(event.key==='Enter')submitHint()">
+        <button class="btn btn-cyan btn-sm" onclick="submitHint()" style="white-space:nowrap;">Envoyer</button>
+      </div>
+    </div>
+    <!-- Timer -->
+    <div id="hint-timer-wrap" style="margin-bottom:.75rem;display:none;">
+      <div style="width:100%;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;">
+        <div id="hint-timer-bar" style="height:100%;background:var(--cyan);border-radius:3px;transition:width 1s linear;"></div>
+      </div>
+      <div style="text-align:right;font-size:.8rem;font-weight:700;color:var(--text2);margin-top:.25rem;" id="hint-timer-num">30</div>
+    </div>
+    <!-- Players list with hints -->
+    <div id="hints-players-list"></div>
+  </div>
+</div>
+
+<!-- ═══ VOTE SCREEN ═══ -->
+<div class="screen" id="s-vote">
+  <div class="topbar">
+    <span class="badge b-red">Vote !</span>
+    <span class="topbar-title" id="vote-manche-title">Manche 1</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page">
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1rem;">Qui est l'imposteur ? Vote pour l'éliminer !</p>
+    <div class="vote-grid" id="vote-grid"></div>
+    <div id="vote-sent" style="display:none;text-align:center;padding:1rem;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🗳️</div>
+      <p style="font-weight:700;color:var(--green);">Vote envoyé !</p>
+      <p style="font-size:.85rem;color:var(--text2);margin-top:.25rem;">En attente des autres…</p>
+      <div class="dots" style="margin-top:1rem;">
+        <div class="dot" style="background:var(--green);"></div>
+        <div class="dot" style="background:var(--cyan);"></div>
+        <div class="dot" style="background:var(--blue);"></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">A voté</div>
+        <div id="vote-done-list" style="display:flex;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VOTE RESULTS ═══ -->
+<div class="screen" id="s-vote-results">
+  <div class="topbar">
+    <span class="topbar-title">Résultats du vote</span>
+    <div style="width:80px;"></div>
+  </div>
+  <div class="page">
+    <div id="vote-results-content"></div>
+    <div id="words-reveal-final" class="words-final"></div>
+    <div id="impostor-reveal-card"></div>
+    <div id="result-message" style="text-align:center;padding:1rem 0;"></div>
+    <div id="scores-this-round" style="margin-bottom:1rem;"></div>
+    <button class="btn btn-cyan" id="btn-next-round" onclick="nextRound()" style="display:none;">➡️ Manche suivante</button>
+    <button class="btn btn-amber" id="btn-final-scores" onclick="showFinalScores()" style="display:none;">🏆 Scores finaux</button>
+  </div>
+</div>
+
+<!-- ═══ FINAL SCORES ═══ -->
+<div class="screen" id="s-final">
+  <div class="page page-c">
+    <span style="font-size:3.5rem;margin-bottom:.5rem;display:block;">🏆</span>
+    <h1 style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--amber);margin-bottom:.25rem;">Fin de partie !</h1>
+    <p style="color:var(--text2);margin-bottom:1.5rem;">Classement final</p>
+    <div id="final-scores-list" style="width:100%;"></div>
+    <button class="btn btn-cyan" onclick="showScreen('s-home')" style="margin-top:1rem;">🔄 Nouvelle partie</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, update, onValue, off, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCUjMpSK5k4KVahrO4UpVb87ol8511m45A",
+  authDomain: "mon-jeu-dilemme.firebaseapp.com",
+  databaseURL: "https://mon-jeu-dilemme-default-rtdb.firebaseio.com",
+  projectId: "mon-jeu-dilemme",
+  storageBucket: "mon-jeu-dilemme.firebasestorage.app",
+  messagingSenderId: "515327880565",
+  appId: "1:515327880565:web:42c6bc1a7c6b4abad7373c",
+});
+const db = getDatabase(app);
+
+// ─── COLORS ───
+const COLORS = ['#06b6d4','#3b82f6','#10b981','#f59e0b','#ec4899','#8b5cf6','#ef4444','#14b8a6'];
+
+// ─── DEFAULT WORD PAIRS [village word, impostor word] ───
+const DEFAULT_PAIRS = [
+  ['Pizza','Quiche'],['Chien','Loup'],['Plage','Piscine'],['Avion','Hélicoptère'],
+  ['Guitare','Ukulélé'],['Café','Thé'],['Cinéma','Théâtre'],['Football','Rugby'],
+  ['Été','Printemps'],['Soleil','Lune'],['Neige','Grêle'],['Château','Manoir'],
+  ['Spaghetti','Tagliatelles'],['Tigre','Léopard'],['Paris','Lyon'],['Vélo','Trottinette'],
+  ['Téléphone','Walkie-talkie'],['Requin','Dauphin'],['Rose','Tulipe'],['Chocolat','Caramel'],
+  ['Montagne','Colline'],['Forêt','Jungle'],['Boulanger','Pâtissier'],['Train','Métro'],
+  ['Vampire','Zombie'],['Roi','Président'],['Journal','Magazine'],['Sofa','Fauteuil'],
+];
+
+// ─── STATE ───
+let S = {
+  roomCode: null, playerId: null, playerName: null, playerColor: null,
+  isHost: false, players: {}, settings: {},
+  round: 0, totalRounds: 5,
+  wordPairs: [], myWord: null, isImpostor: false,
+  impostors: [],
+  turnOrder: [], currentTurnIdx: 0, currentTourNum: 1,
+  hints: {}, myHintSubmitted: false,
+  myVote: null, scores: {},
+  customPairs: [],
+  hintTimerInterval: null,
+};
+let listeners = [];
+
+// ─── UTILS ───
+const uid = () => Math.random().toString(36).slice(2,9);
+const rcode = () => Math.random().toString(36).slice(2,7).toUpperCase();
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+
+function toast(msg, dur=2500){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+window.showScreen = showScreen;
+
+function listen(path, cb){
+  const r = ref(db, path);
+  onValue(r, cb);
+  listeners.push({r, cb});
+}
+function stopListeners(){ listeners.forEach(({r,cb})=>off(r,cb)); listeners=[]; }
+
+function renderPlayers(players, elId){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML='';
+  Object.values(players||{}).forEach(p=>{
+    const c=document.createElement('div');
+    c.className='p-chip';
+    c.style.cssText=`background:${p.color}20;border:1.5px solid ${p.color}44;color:${p.color};`;
+    c.innerHTML=`<div class="p-dot" style="background:${p.color};"></div>${p.name}`;
+    el.appendChild(c);
+  });
+}
+
+function confetti(){
+  const cols=['#06b6d4','#3b82f6','#10b981','#f59e0b','#ec4899','#8b5cf6'];
+  for(let i=0;i<35;i++){
+    const e=document.createElement('div'); e.className='cpiece';
+    e.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};width:${5+Math.random()*8}px;height:${5+Math.random()*8}px;animation-delay:${Math.random()*.8}s;animation-duration:${1.5+Math.random()}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),3000);
+  }
+}
+
+// ─── CUSTOM PAIRS EDITOR ───
+window.addCustomPair = function(){
+  S.customPairs.push({village:'', impostor:''});
+  renderCustomPairs();
+};
+window.removeCustomPair = function(i){ S.customPairs.splice(i,1); renderCustomPairs(); };
+window.updateCP = function(i,field,v){ S.customPairs[i][field]=v; };
+
+function renderCustomPairs(){
+  const el=document.getElementById('custom-pairs-list'); if(!el) return;
+  el.innerHTML = S.customPairs.map((p,i)=>`
+    <div style="background:rgba(255,255,255,.04);border:1px solid var(--bord2);border-radius:var(--r);padding:.75rem;margin-bottom:.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+        <span style="font-size:.75rem;font-weight:700;color:var(--text3);">Paire ${i+1}</span>
+        <button class="btn btn-ghost btn-sm" onclick="removeCustomPair(${i})" style="padding:3px 8px;font-size:.75rem;color:var(--red);">✕</button>
+      </div>
+      <div class="cw-row">
+        <span class="cw-label" style="color:var(--green);font-size:.72rem;">Village</span>
+        <input type="text" placeholder="Mot du village" value="${p.village}" oninput="updateCP(${i},'village',this.value)" style="font-size:.88rem;padding:.55rem .75rem;">
+      </div>
+      <div class="cw-row">
+        <span class="cw-label" style="color:var(--red);font-size:.72rem;">Imposteur</span>
+        <input type="text" placeholder="Mot imposteur" value="${p.impostor}" oninput="updateCP(${i},'impostor',this.value)" style="font-size:.88rem;padding:.55rem .75rem;">
+      </div>
+    </div>`).join('');
+}
+
+// ─── CREATE ROOM ───
+window.createRoom = async function(){
+  const name = document.getElementById('host-name').value.trim();
+  if(!name){ toast('⚠️ Entre ton pseudo !'); return; }
+  const nbRounds = parseInt(document.getElementById('nb-rounds').value);
+  const hintTime = parseInt(document.getElementById('hint-time').value);
+
+  const code = rcode();
+  const pid = uid();
+  const color = COLORS[0];
+
+  // Build word pairs pool
+  const customValid = S.customPairs.filter(p=>p.village.trim()&&p.impostor.trim())
+    .map(p=>[p.village.trim(), p.impostor.trim()]);
+  const pool = shuffle([...customValid, ...shuffle(DEFAULT_PAIRS)]).slice(0, nbRounds);
+
+  await set(ref(db,`imposteur/${code}`),{
+    code, hostId:pid, status:'lobby',
+    settings:{ nbRounds, hintTime },
+    wordPairs: pool,
+    round:0,
+    players:{ [pid]:{ name, color, id:pid, score:0, online:true } },
+    phase:'lobby',
+    scores:{ [pid]:0 },
+  });
+
+  S.roomCode=code; S.playerId=pid; S.playerName=name;
+  S.playerColor=color; S.isHost=true;
+  S.settings={ nbRounds, hintTime };
+
+  document.getElementById('disp-code').textContent=code;
+  showScreen('s-lobby-host');
+  startLobbyListeners();
+};
+
+// ─── JOIN ───
+window.joinRoom = async function(){
+  const name = document.getElementById('join-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if(!name){ toast('⚠️ Entre ton pseudo !'); return; }
+  if(code.length<4){ toast('⚠️ Code invalide !'); return; }
+
+  const snap = await get(ref(db,`imposteur/${code}`));
+  if(!snap.exists()){ toast('❌ Salle introuvable !'); return; }
+  const room = snap.val();
+  if(room.status!=='lobby'){ toast('⏱ Partie déjà commencée !'); return; }
+  const existing = Object.values(room.players||{});
+  if(existing.length>=8){ toast('🚫 Salle pleine !'); return; }
+
+  const pid = uid();
+  const color = COLORS[existing.length % COLORS.length];
+  await update(ref(db,`imposteur/${code}/players/${pid}`),{ name, color, id:pid, score:0, online:true });
+  await update(ref(db,`imposteur/${code}/scores`),{ [pid]:0 });
+
+  S.roomCode=code; S.playerId=pid; S.playerName=name;
+  S.playerColor=color; S.isHost=false;
+  S.settings=room.settings;
+
+  showScreen('s-lobby-player');
+  startLobbyListeners();
+};
+
+// ─── LOBBY LISTENERS ───
+function startLobbyListeners(){
+  const code=S.roomCode;
+  listen(`imposteur/${code}/players`, snap=>{
+    const players=snap.val()||{};
+    S.players=players;
+    const count=Object.keys(players).length;
+    document.getElementById('p-count').textContent=count;
+    renderPlayers(players,'plist-host');
+    renderPlayers(players,'plist-player');
+    const btn=document.getElementById('btn-start');
+    if(btn) btn.disabled=count<3;
+    // Show impostor count info
+    const nbImpostors=count>=6?2:1;
+    const info=document.getElementById('impostor-info');
+    const infoTxt=document.getElementById('impostor-info-text');
+    if(info&&count>=3){
+      info.style.display='block';
+      infoTxt.textContent=`${count} joueurs → ${nbImpostors} imposteur${nbImpostors>1?'s':''} par manche.`;
+    }
+  });
+  listen(`imposteur/${code}/phase`, snap=>{
+    const phase=snap.val();
+    if(phase&&phase!=='lobby') handlePhase(phase);
+  });
+}
+
+// ─── START GAME ───
+window.startGame = async function(){
+  const snap=await get(ref(db,`imposteur/${S.roomCode}`));
+  const room=snap.val();
+  S.players=room.players||{};
+  S.settings=room.settings;
+  S.totalRounds=room.settings.nbRounds;
+
+  await update(ref(db,`imposteur/${S.roomCode}`),{ status:'playing', round:0, phase:'round:0' });
+  stopListeners();
+  loadRound(0, room);
+  startGameListeners();
+};
+
+function startGameListeners(){
+  const code=S.roomCode;
+  listen(`imposteur/${code}/phase`, snap=>{
+    const phase=snap.val();
+    if(phase) handlePhase(phase);
+  });
+  listen(`imposteur/${code}/players`, snap=>{ if(snap.val()) S.players=snap.val(); });
+  listen(`imposteur/${code}/scores`, snap=>{ if(snap.val()) S.scores=snap.val(); });
+  listen(`imposteur/${code}/hints`, snap=>{ if(snap.val()) updateHintsDisplay(snap.val()); });
+  listen(`imposteur/${code}/ready`, snap=>{ updateReadyDisplay(snap.val()||{}); });
+  listen(`imposteur/${code}/votes`, snap=>{ updateVoteDisplay(snap.val()||{}); });
+}
+
+async function handlePhase(phase){
+  if(phase.startsWith('round:')){
+    const r=parseInt(phase.split(':')[1]);
+    const snap=await get(ref(db,`imposteur/${S.roomCode}`));
+    loadRound(r, snap.val());
+  } else if(phase==='hints'){
+    showHintsScreen();
+  } else if(phase==='vote'){
+    showVoteScreen();
+  } else if(phase.startsWith('results:')){
+    showResultsScreen();
+  } else if(phase==='end'){
+    showFinalScores();
+  }
+}
+
+// ─── ROUND SETUP ───
+async function loadRound(roundIdx, room){
+  S.round=roundIdx;
+  const players=room.players||{};
+  S.players=players;
+  const pids=Object.keys(players);
+  const nbImpostors=pids.length>=6?2:1;
+  const pair=room.wordPairs[roundIdx]||['?','?'];
+  // Shuffle turn order
+  const turnOrder=shuffle([...pids]);
+  S.turnOrder=turnOrder;
+
+  // Assign impostors (deterministic via Firebase so all clients agree)
+  // Host assigns and saves to Firebase
+  if(S.isHost){
+    const shuffledPids=shuffle([...pids]);
+    const impostors=shuffledPids.slice(0,nbImpostors);
+    const wordAssign={};
+    pids.forEach(pid=>{ wordAssign[pid]= impostors.includes(pid) ? pair[1] : pair[0]; });
+    await update(ref(db,`imposteur/${S.roomCode}`),{
+      currentRound:{ roundIdx, pair, impostors, wordAssign, turnOrder },
+      hints:{}, ready:{}, votes:{},
+    });
+  }
+
+  // Wait for currentRound to be set, then show word reveal
+  const snap=await get(ref(db,`imposteur/${S.roomCode}/currentRound`));
+  const cr=snap.val();
+  if(!cr){ setTimeout(()=>loadRound(roundIdx,room),500); return; }
+
+  S.myWord=cr.wordAssign[S.playerId];
+  S.isImpostor=cr.impostors.includes(S.playerId);
+  S.impostors=cr.impostors;
+  S.turnOrder=cr.turnOrder;
+  S.currentTurnIdx=0;
+  S.currentTourNum=1;
+  S.myHintSubmitted=false;
+
+  showWordReveal();
+}
+
+// ─── WORD REVEAL SCREEN ───
+function showWordReveal(){
+  document.getElementById('wr-manche').textContent=`Manche ${S.round+1}/${S.totalRounds}`;
+  document.getElementById('wr-code').textContent=S.roomCode;
+
+  const back=document.getElementById('word-back-content');
+  back.innerHTML='';
+  const div=document.createElement('div');
+  if(S.isImpostor){
+    div.innerHTML=`<span style="font-size:1.5rem;margin-bottom:.5rem;display:block;">🕵️</span>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:.4rem;">Tu es l'imposteur !</div>
+      <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--red);">${S.myWord}</div>
+      <div style="font-size:.82rem;color:var(--text2);margin-top:.6rem;">Écoute les autres pour deviner leur mot 👂</div>`;
+  } else {
+    div.innerHTML=`<span style="font-size:1.5rem;margin-bottom:.5rem;display:block;">✅</span>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.4rem;">Ton mot secret</div>
+      <div style="font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--text);">${S.myWord}</div>
+      <div style="font-size:.82rem;color:var(--text2);margin-top:.6rem;">Ne le dis pas, donne un indice !</div>`;
+  }
+  back.appendChild(div);
+
+  // Reset flip
+  const wrap=document.getElementById('word-reveal-card');
+  wrap.classList.remove('revealed');
+  document.getElementById('btn-ready').style.display='none';
+  document.getElementById('ready-count').textContent='0';
+  document.getElementById('ready-total').textContent=Object.keys(S.players).length;
+
+  showScreen('s-word-reveal');
+}
+
+window.flipWordCard = function(){
+  document.getElementById('word-reveal-card').classList.toggle('revealed');
+  document.getElementById('btn-ready').style.display='flex';
+};
+
+window.playerReady = async function(){
+  await update(ref(db,`imposteur/${S.roomCode}/ready`),{ [S.playerId]:true });
+  document.getElementById('btn-ready').disabled=true;
+  document.getElementById('btn-ready').textContent='✅ En attente des autres…';
+  // Host auto-advances when all ready
+  if(S.isHost){
+    const total=Object.keys(S.players).length;
+    // Poll
+    const check=async()=>{
+      const snap=await get(ref(db,`imposteur/${S.roomCode}/ready`));
+      const ready=Object.keys(snap.val()||{}).length;
+      if(ready>=total){ await update(ref(db,`imposteur/${S.roomCode}`),{phase:'hints'}); }
+      else setTimeout(check,1500);
+    };
+    setTimeout(check,1000);
+  }
+};
+
+function updateReadyDisplay(ready){
+  const total=Object.keys(S.players).length;
+  document.getElementById('ready-count').textContent=Object.keys(ready).length;
+  document.getElementById('ready-total').textContent=total;
+  const el=document.getElementById('ready-list');
+  if(!el)return;
+  el.innerHTML='';
+  Object.keys(ready).forEach(pid=>{
+    const p=S.players[pid]; if(!p) return;
+    const c=document.createElement('div');
+    c.className='p-chip';
+    c.style.cssText=`background:${p.color}20;border:1.5px solid ${p.color}44;color:${p.color};`;
+    c.innerHTML=`<div class="p-dot" style="background:${p.color};"></div>${p.name} ✅`;
+    el.appendChild(c);
+  });
+}
+
+// ─── HINTS SCREEN ───
+function showHintsScreen(){
+  document.getElementById('hints-manche').textContent=`Manche ${S.round+1}/${S.totalRounds}`;
+  S.myHintSubmitted=false;
+  renderHintsDots();
+  updateHintsPlayerList();
+  const myW=S.myWord;
+  document.getElementById('my-word-small').textContent=myW;
+  const rb=document.getElementById('my-role-badge');
+  rb.innerHTML=S.isImpostor?`<span class="badge b-red">Imposteur</span>`:`<span class="badge b-green">Village</span>`;
+  showScreen('s-hints');
+  updateTurnUI();
+}
+
+function renderHintsDots(){
+  const el=document.getElementById('hint-round-dots'); if(!el)return;
+  el.innerHTML='';
+  for(let t=0;t<2;t++){
+    S.turnOrder.forEach((_,i)=>{
+      const idx=t*S.turnOrder.length+i;
+      const totalPlayed=S.currentTourNum===1?S.currentTurnIdx:S.turnOrder.length+S.currentTurnIdx;
+      const d=document.createElement('div');
+      d.className='rd'+(idx<totalPlayed?' done':idx===totalPlayed?' active':'');
+      el.appendChild(d);
+    });
+  }
+}
+
+function updateTurnUI(){
+  const totalTurns=S.turnOrder.length*2;
+  const globalIdx=(S.currentTourNum-1)*S.turnOrder.length+S.currentTurnIdx;
+  document.getElementById('hints-tour').textContent=`Tour ${S.currentTourNum}/2`;
+  renderHintsDots();
+  const currentPid=S.turnOrder[S.currentTurnIdx];
+  const isMyTurn=currentPid===S.playerId;
+  const banner=document.getElementById('my-turn-banner');
+  const timerWrap=document.getElementById('hint-timer-wrap');
+  banner.style.display=isMyTurn&&!S.myHintSubmitted?'block':'none';
+  if(isMyTurn&&!S.myHintSubmitted){
+    document.getElementById('hint-input').value='';
+    document.getElementById('hint-input').focus();
+    // Start timer if limited
+    if(S.settings.hintTime>0){
+      timerWrap.style.display='block';
+      startHintTimer(S.settings.hintTime, currentPid);
+    }
+  } else {
+    timerWrap.style.display='none';
+    clearInterval(S.hintTimerInterval);
+  }
+}
+
+function startHintTimer(total, pid){
+  clearInterval(S.hintTimerInterval);
+  let sec=total;
+  const bar=document.getElementById('hint-timer-bar');
+  const num=document.getElementById('hint-timer-num');
+  bar.style.width='100%'; bar.style.background='var(--cyan)';
+  num.textContent=sec;
+  S.hintTimerInterval=setInterval(async()=>{
+    sec--;
+    num.textContent=sec;
+    bar.style.width=`${(sec/total)*100}%`;
+    if(sec<=10) bar.style.background='var(--red)';
+    else if(sec<=20) bar.style.background='var(--amber)';
+    if(sec<=0){
+      clearInterval(S.hintTimerInterval);
+      if(!S.myHintSubmitted) await submitHintAuto();
+    }
+  },1000);
+}
+
+window.submitHint = async function(){
+  const val=document.getElementById('hint-input').value.trim();
+  if(!val){ toast('⚠️ Entre un indice !'); return; }
+  await doSubmitHint(val);
+};
+
+async function submitHintAuto(){
+  await doSubmitHint('…');
+}
+
+async function doSubmitHint(val){
+  if(S.myHintSubmitted) return;
+  S.myHintSubmitted=true;
+  clearInterval(S.hintTimerInterval);
+  document.getElementById('my-turn-banner').style.display='none';
+  document.getElementById('hint-timer-wrap').style.display='none';
+
+  const globalIdx=(S.currentTourNum-1)*S.turnOrder.length+S.currentTurnIdx;
+  await update(ref(db,`imposteur/${S.roomCode}/hints`),{
+    [`${globalIdx}`]:{ playerId:S.playerId, name:S.playerName, color:S.playerColor, hint:val, globalIdx, tour:S.currentTourNum, turnIdx:S.currentTurnIdx }
+  });
+
+  // Host advances the turn
+  if(S.isHost){
+    setTimeout(()=>advanceTurn(),600);
+  }
+}
+
+async function advanceTurn(){
+  const nextIdx=S.currentTurnIdx+1;
+  if(nextIdx>=S.turnOrder.length){
+    if(S.currentTourNum===1){
+      // Start tour 2
+      await update(ref(db,`imposteur/${S.roomCode}/turnState`),{ tourNum:2, turnIdx:0 });
+    } else {
+      // All done → vote
+      await update(ref(db,`imposteur/${S.roomCode}`),{ phase:'vote' });
+      return;
+    }
+    S.currentTourNum=2; S.currentTurnIdx=0;
+  } else {
+    S.currentTurnIdx=nextIdx;
+    await update(ref(db,`imposteur/${S.roomCode}/turnState`),{ tourNum:S.currentTourNum, turnIdx:nextIdx });
+  }
+}
+
+function updateHintsDisplay(hints){
+  // Sync turn state from hints count
+  const totalGiven=Object.keys(hints||{}).length;
+  const perTour=S.turnOrder.length;
+  if(totalGiven<perTour){
+    S.currentTourNum=1; S.currentTurnIdx=totalGiven%perTour;
+  } else {
+    S.currentTourNum=2; S.currentTurnIdx=totalGiven-perTour;
+    if(S.currentTurnIdx>=perTour){ S.currentTurnIdx=perTour-1; }
+  }
+  updateTurnUI();
+  updateHintsPlayerList(hints);
+}
+
+function updateHintsPlayerList(hints){
+  hints=hints||{};
+  const el=document.getElementById('hints-players-list'); if(!el) return;
+  el.innerHTML='';
+  // Build a flat list of all turns (tour1 then tour2)
+  const allTurns=[];
+  for(let t=0;t<2;t++){
+    S.turnOrder.forEach((pid,i)=>{
+      const gIdx=t*S.turnOrder.length+i;
+      const h=hints[gIdx];
+      allTurns.push({ pid, tour:t+1, turnIdx:i, gIdx, hint:h });
+    });
+  }
+  const currentGIdx=(S.currentTourNum-1)*S.turnOrder.length+S.currentTurnIdx;
+  allTurns.forEach(turn=>{
+    const p=S.players[turn.pid]; if(!p) return;
+    const isActive=turn.gIdx===currentGIdx;
+    const isDone=turn.hint!=null;
+    const row=document.createElement('div');
+    row.className='turn-row'+(isActive?' active-turn':isDone?' done-turn':'');
+    const status=isActive?`<span class="turn-status ts-active">🎤 Parle</span>`:isDone?`<span class="turn-status ts-done">✅</span>`:`<span class="turn-status ts-wait">⏳</span>`;
+    const hintText=turn.hint?`<div class="turn-hint-text">"${turn.hint.hint}"</div>`:'';
+    const tourBadge=turn.tour===2&&turn.turnIdx===0?`<div style="font-size:.7rem;color:var(--amber);font-weight:700;margin-bottom:.25rem;">Tour 2</div>`:'';
+    row.innerHTML=`
+      <div class="turn-av" style="background:${p.color}20;color:${p.color};">${p.name[0].toUpperCase()}</div>
+      <div style="flex:1;">${tourBadge}<div class="turn-name">${p.name}${turn.pid===S.playerId?' (toi)':''}</div>${hintText}</div>
+      ${status}`;
+    el.appendChild(row);
+  });
+}
+
+// ─── VOTE ───
+function showVoteScreen(){
+  clearInterval(S.hintTimerInterval);
+  document.getElementById('vote-manche-title').textContent=`Manche ${S.round+1}`;
+  const grid=document.getElementById('vote-grid');
+  grid.innerHTML='';
+  S.myVote=null;
+  document.getElementById('vote-sent').style.display='none';
+  grid.style.display='grid';
+
+  Object.values(S.players).forEach(p=>{
+    if(p.id===S.playerId) return; // Can't vote for self
+    const card=document.createElement('div');
+    card.className='vote-card';
+    card.onclick=()=>castVote(p.id, card, p);
+    card.innerHTML=`
+      <div class="vc-av" style="background:${p.color}25;color:${p.color};">${p.name[0].toUpperCase()}</div>
+      <div class="vc-name">${p.name}</div>`;
+    grid.appendChild(card);
+  });
+  showScreen('s-vote');
+}
+
+async function castVote(targetId, card, targetPlayer){
+  if(S.myVote) return;
+  S.myVote=targetId;
+  document.querySelectorAll('.vote-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  await update(ref(db,`imposteur/${S.roomCode}/votes`),{
+    [S.playerId]:{ target:targetId, targetName:targetPlayer.name, voterName:S.playerName, voterColor:S.playerColor }
+  });
+  setTimeout(()=>{
+    document.getElementById('vote-grid').style.display='none';
+    document.getElementById('vote-sent').style.display='block';
+  },400);
+  // Host checks if all voted
+  if(S.isHost){
+    const check=async()=>{
+      const snap=await get(ref(db,`imposteur/${S.roomCode}/votes`));
+      const votes=snap.val()||{};
+      const total=Object.keys(S.players).length;
+      if(Object.keys(votes).length>=total){
+        await update(ref(db,`imposteur/${S.roomCode}`),{phase:`results:${S.round}`});
+      } else setTimeout(check,1500);
+    };
+    setTimeout(check,1000);
+  }
+}
+
+function updateVoteDisplay(votes){
+  const el=document.getElementById('vote-done-list'); if(!el) return;
+  el.innerHTML='';
+  Object.values(votes).forEach(v=>{
+    const c=document.createElement('div');
+    c.className='p-chip';
+    c.style.cssText=`background:${v.voterColor}20;border:1.5px solid ${v.voterColor}44;color:${v.voterColor};`;
+    c.innerHTML=`<div class="p-dot" style="background:${v.voterColor};"></div>${v.voterName} ✅`;
+    el.appendChild(c);
+  });
+}
+
+// ─── RESULTS ───
+async function showResultsScreen(){
+  const snap=await get(ref(db,`imposteur/${S.roomCode}`));
+  const room=snap.val();
+  const votes=room.votes||{};
+  const cr=room.currentRound||{};
+  const players=room.players||{};
+  const impostors=cr.impostors||[];
+  const pair=cr.pair||['?','?'];
+
+  // Count votes
+  const voteCounts={};
+  Object.values(votes).forEach(v=>{ voteCounts[v.target]=(voteCounts[v.target]||0)+1; });
+  const sorted=Object.entries(voteCounts).sort(([,a],[,b])=>b-a);
+  const eliminated=sorted[0]?.[0];
+  const eliminatedIsImpostor=impostors.includes(eliminated);
+
+  // Score update (host only)
+  if(S.isHost){
+    const newScores={...(room.scores||{})};
+    if(eliminatedIsImpostor){
+      // Village wins
+      Object.keys(players).forEach(pid=>{
+        if(!impostors.includes(pid)) newScores[pid]=(newScores[pid]||0)+200;
+      });
+    } else {
+      // Impostors win
+      impostors.forEach(pid=>{ newScores[pid]=(newScores[pid]||0)+300; });
+    }
+    await update(ref(db,`imposteur/${S.roomCode}`),{ scores:newScores });
+  }
+
+  // Render
+  const content=document.getElementById('vote-results-content');
+  content.innerHTML=`<p style="color:var(--text2);font-size:.88rem;margin-bottom:.75rem;">Résultats du vote :</p>`;
+  const total=Object.keys(votes).length||1;
+  sorted.forEach(([pid,cnt])=>{
+    const p=players[pid]; if(!p)return;
+    const pct=Math.round((cnt/total)*100);
+    const isElim=pid===eliminated;
+    const row=document.createElement('div');
+    row.className='vr-row';
+    row.style.borderColor=isElim?`${p.color}55`:'transparent';
+    row.style.border=isElim?`2px solid ${p.color}55`:'none';
+    row.innerHTML=`
+      <div class="vr-votes" style="color:${p.color};">${cnt}</div>
+      <div style="width:36px;height:36px;border-radius:10px;background:${p.color}22;color:${p.color};display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;flex-shrink:0;">${p.name[0]}</div>
+      <div class="vr-name">${p.name}${isElim?' 👈 éliminé':''}</div>
+      <div class="vr-bar-wrap"><div class="vr-bar" style="width:0%;background:${p.color};" data-w="${pct}"></div></div>`;
+    content.appendChild(row);
+  });
+  setTimeout(()=>document.querySelectorAll('.vr-bar').forEach(b=>b.style.width=b.dataset.w+'%'),100);
+
+  // Words reveal
+  const wf=document.getElementById('words-reveal-final');
+  wf.innerHTML=`
+    <div class="wf-box wf-good"><div class="wf-label">Mot du village</div><div class="wf-word">${pair[0]}</div></div>
+    <div class="wf-box wf-bad"><div class="wf-label">Mot imposteur</div><div class="wf-word">${pair[1]}</div></div>`;
+
+  // Impostor reveal
+  const ic=document.getElementById('impostor-reveal-card');
+  const impostorNames=impostors.map(pid=>players[pid]?.name||'?').join(' & ');
+  ic.innerHTML=`
+    <div class="reveal-impostor">
+      <span class="ri-icon">🕵️</span>
+      <div class="ri-label">L'imposteur était…</div>
+      <div class="ri-name">${impostorNames}</div>
+      <div class="ri-word">Son mot : "${pair[1]}"</div>
+    </div>`;
+
+  // Result message
+  const rm=document.getElementById('result-message');
+  if(eliminatedIsImpostor){
+    rm.innerHTML=`<span class="badge b-green" style="font-size:.9rem;padding:6px 16px;">✅ Le village a gagné ! +200 pts chacun</span>`;
+    confetti();
+  } else {
+    rm.innerHTML=`<span class="badge b-red" style="font-size:.9rem;padding:6px 16px;">🕵️ L'imposteur a survécu ! +300 pts pour l'imposteur</span>`;
+  }
+
+  // Scores this round
+  const sr=document.getElementById('scores-this-round');
+  const currentScores=(await get(ref(db,`imposteur/${S.roomCode}/scores`))).val()||{};
+  const scoreSorted=Object.entries(currentScores).sort(([,a],[,b])=>b-a);
+  const medals=['🥇','🥈','🥉'];
+  sr.innerHTML=`<div class="card-title" style="margin-bottom:.5rem;">Scores</div>`+
+    scoreSorted.map(([pid,score],i)=>{
+      const p=players[pid]; if(!p) return '';
+      return `<div class="score-row">
+        <div class="sr-rank">${medals[i]||`${i+1}.`}</div>
+        <div class="sr-av" style="background:${p.color}22;color:${p.color};">${p.name[0]}</div>
+        <div class="sr-name">${p.name}${pid===S.playerId?' 👈':''}</div>
+        <div class="sr-pts">${score}</div>
+      </div>`;
+    }).join('');
+
+  const isLast=S.round>=S.totalRounds-1;
+  document.getElementById('btn-next-round').style.display=(!isLast&&S.isHost)?'flex':'none';
+  document.getElementById('btn-final-scores').style.display=(isLast&&S.isHost)?'flex':'none';
+
+  showScreen('s-vote-results');
+}
+
+// ─── NEXT ROUND ───
+window.nextRound = async function(){
+  const nextR=S.round+1;
+  await update(ref(db,`imposteur/${S.roomCode}`),{
+    round:nextR, phase:`round:${nextR}`,
+    hints:{}, ready:{}, votes:{}, currentRound:null,
+  });
+};
+
+// ─── FINAL SCORES ───
+window.showFinalScores = async function(){
+  await update(ref(db,`imposteur/${S.roomCode}`),{ phase:'end', status:'ended' });
+};
+
+async function showFinalScoresScreen(){
+  const snap=await get(ref(db,`imposteur/${S.roomCode}`));
+  const room=snap.val();
+  const scores=room.scores||{};
+  const players=room.players||{};
+  const sorted=Object.entries(scores).sort(([,a],[,b])=>b-a);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('final-scores-list').innerHTML=
+    sorted.map(([pid,score],i)=>{
+      const p=players[pid]; if(!p) return '';
+      return `<div class="score-row">
+        <div class="sr-rank" style="font-size:${i===0?'1.6rem':'1.2rem'};">${medals[i]||`${i+1}.`}</div>
+        <div class="sr-av" style="width:42px;height:42px;border-radius:12px;background:${p.color}22;color:${p.color};">${p.name[0]}</div>
+        <div class="sr-name" style="font-size:${i===0?'1.1rem':'.95rem'};">${p.name}${pid===S.playerId?' 👈':''}</div>
+        <div class="sr-pts" style="font-size:${i===0?'1.5rem':'1.2rem'};">${score}</div>
+      </div>`;
+    }).join('');
+  showScreen('s-final');
+  confetti();
+  stopListeners();
+}
+
+// ─── LEAVE ───
+window.leaveRoom = function(){
+  stopListeners(); clearInterval(S.hintTimerInterval);
+  if(S.roomCode&&S.playerId) remove(ref(db,`imposteur/${S.roomCode}/players/${S.playerId}`));
+  Object.assign(S,{ roomCode:null,playerId:null,playerName:null,playerColor:null,isHost:false,players:{},settings:{},round:0,myWord:null,isImpostor:false,impostors:[],turnOrder:[],currentTurnIdx:0,currentTourNum:1,hints:{},myHintSubmitted:false,myVote:null,scores:{},customPairs:[] });
+  showScreen('s-home');
+};
+
+// ─── NAVIGATION helpers ───
+window.goCreate = function(){ showScreen('s-create'); };
+window.goJoin = function(){ showScreen('s-join'); };
+window.goRules = function(){ showScreen('s-rules'); };
+
+// ─── Phase listener override for final ───
+const origHandlePhase = handlePhase;
+async function handlePhaseFull(phase){
+  if(phase==='end'){ await showFinalScoresScreen(); return; }
+  await origHandlePhase(phase);
+}
+
+// Override listen callback
+const phaseSnap = snap => {
+  const phase = snap.val();
+  if(phase) handlePhaseFull(phase);
+};
+
+// Re-attach after startGameListeners override
+window._phaseHandler = phaseSnap;
+
+// Service worker
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
